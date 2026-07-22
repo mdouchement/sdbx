@@ -40,6 +40,8 @@ Update the box image based on `<name>.yml` file in sdbx config directory.
 Run a box based on `<name>.yml` file in sdbx config directory.\
 It will mount the current terminal folder as the container workdir.
 
+`sbgx run <name> -- forwarded args here`
+
 ### sbgx delete <name>
 
 Deletes data used by the given box.\
