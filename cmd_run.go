@@ -15,10 +15,21 @@ import (
 
 func CommandRun() *cobra.Command {
 	return &cobra.Command{
-		Use:   "run",
-		Short: "Run an image for the given boxname",
-		Args:  cobra.RangeArgs(1, 1),
-		RunE: func(_ *cobra.Command, args []string) error {
+		Use:     "run",
+		Short:   "Run an image for the given boxname",
+		Example: "sdbx run opencode\nsdbx run goose -- session list",
+		Args:    cobra.MinimumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			n := cmd.ArgsLenAtDash()
+			if n < 0 && len(args) > 1 {
+				return errors.New("you must use -- to separate sdbx args than forwarded args")
+			}
+			if n != 1 && len(args) > 1 {
+				return errors.New("wrong place of -- the given args")
+			}
+
+			//
+
 			boxname := args[0]
 			if !IsBoxnameValid(boxname) {
 				return errors.New("invalid boxname")
@@ -57,6 +68,9 @@ func CommandRun() *cobra.Command {
 			script.WriteString("\n")
 			script.WriteString("printf \"sdbx: Running user content...\\n\"\n")
 			script.WriteString(config.Run.Command)
+			if n >= 0 {
+				fmt.Fprintf(&script, " %s", strings.Join(args[n:], " "))
+			}
 
 			scriptname := filepath.Join(box.HostCacheDir(), boxname+"-entrypoint.sh")
 			err = os.WriteFile(scriptname, script.Bytes(), 0o644)
