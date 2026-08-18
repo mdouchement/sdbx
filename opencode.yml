@@ -18,6 +18,22 @@ create:
     pacman --noconfirm -Syu
     pacman --noconfirm --needed -S sudo bash ripgrep opencode
 
+    export RTK_INSTALL_DIR=/usr/local/bin
+    curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh | sh
+
+    # Run commands as "host" user (e.g. UID: 1000)
+    su -c '
+      rtk telemetry disable
+      rtk init -g --opencode
+
+      # Manually install a skill without having to rely on the heavy NodeJS stack.
+      git clone --depth=1 https://github.com/AminBlg/SimpleEnglish.git ~/SimpleEnglish
+      ls -alh ~/SimpleEnglish/skills/
+      cp -r ~/SimpleEnglish/skills/* ~/.config/opencode/skills/
+      rm -rf ~/SimpleEnglish
+    ' ${container_user_name}
+
+
     pacman --noconfirm --needed -S nodejs npm
     # Install as "host" user (e.g. UID: 1000)
     su -c 'npx get-shit-done-cc@latest' ${container_user_name}
