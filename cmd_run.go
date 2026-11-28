@@ -127,6 +127,12 @@ func CommandRun() *cobra.Command {
 				return nil
 			}
 
+			if config.Run.Host.PreHook != "" {
+				if err = RunScript(config.Run.Host.PreHook); err != nil {
+					return fmt.Errorf("host: pre_hook: %s: %w", config.Run.Host.PreHook, err)
+				}
+			}
+
 			defer func() {
 				err = box.CleanupHomeDir(config.DataDir, mountedpaths)
 				if err != nil {

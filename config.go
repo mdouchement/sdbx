@@ -30,6 +30,9 @@ type (
 		Command          string   `yaml:"command"`
 		Volumes          []string `yaml:"volumes"`
 		Environment      []string `yaml:"environment"`
+		Host             struct {
+			PreHook string `yaml:"pre_hook"`
+		} `yaml:"host"`
 	}
 
 	Config struct {
@@ -65,6 +68,11 @@ func Load(filename string) (Config, error) {
 	}
 	if !slices.Contains([]string{RuntimeDocker, RuntimePodman}, c.Runtime) {
 		return c, fmt.Errorf("unsupported runtime: %s", c.Runtime)
+	}
+
+	c.Run.Host.PreHook, err = upathex.ExpandTilde(c.Run.Host.PreHook)
+	if err != nil {
+		return c, fmt.Errorf("host: pre_hook: %s: %w", c.Run.Host.PreHook, err)
 	}
 
 	// Expand volumes pathes to their full path.

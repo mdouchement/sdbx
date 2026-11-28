@@ -1,4 +1,7 @@
 description: Opencode box for..
+# Runtime can be docker or podman (default)
+# runtime: podman
+#
 # The directory where all the home of the container is stored (default: ~/.local/share/sdbx/<name>)
 # It will be mount as volume: ~/.local/share/sdbx/<name>:~/:rw
 # data_dir: ~/.local/share/sdbx/opencode
@@ -66,3 +69,5 @@ run:
     - MY_VAR1=TROLOLO LO?
     - MY_FORWARDED_VAR1=$MY_HOST_VAR1
     - MY_FORWARDED_VAR2=${MY_HOST_VAR2}
+  # host:
+  #   pre_hook: ~/myfile.sh

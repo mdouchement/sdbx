@@ -1,12 +1,56 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
+	"io"
+	"os"
+	"os/exec"
 	"os/user"
+	"strings"
 )
 
 // Some scripts are borrowed and adapted from https://github.com/89luca89/distrobox/blob/main/distrobox-init
 // Under GPL-3.0 license
+
+func RunScript(filename string) error {
+	f, err := os.Open(filename)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+
+	header := make([]byte, 24)
+	n, err := f.Read(header)
+	if err != nil && err != io.EOF {
+		return err
+	}
+	header = header[:n]
+
+	if n < 4 {
+		return fmt.Errorf("invalid file: %s", filename)
+	}
+
+	cmd := exec.Command(filename)
+
+	// Let's assume that's a script like `#!/bin/bash' or `#!/usr/bin/env python3'
+	if bytes.Equal(header[:3], []byte{'#', '!', '/'}) {
+		if shebang, _, ok := strings.Cut(string(header), "\n"); ok {
+			if strings.Contains(shebang, "bin/env") {
+				return fmt.Errorf("unsupported shebang: %s", shebang)
+			}
+			shebang := strings.TrimPrefix(shebang, "#!")
+
+			cmd = exec.Command(shebang, filename)
+		}
+	}
+
+	output, err := cmd.CombinedOutput()
+	if len(output) > 0 {
+		fmt.Println(string(output))
+	}
+	return err
+}
 
 func SetupEnv(u *user.User) string {
 	script := fmt.Sprintf(`
