@@ -20,7 +20,7 @@ func CommandDelete() *cobra.Command {
 				return errors.New("invalid boxname")
 			}
 
-			box, err := New(binaryname, boxname)
+			box, err := New(boxname)
 			if err != nil {
 				return err
 			}
@@ -29,6 +29,8 @@ func CommandDelete() *cobra.Command {
 			if err != nil {
 				return fmt.Errorf("load config: %w", err)
 			}
+
+			box.SentRuntime(config.Runtime)
 
 			if config.DataDir == "" {
 				config.DataDir = filepath.Join(box.HostDataDir(), boxname)

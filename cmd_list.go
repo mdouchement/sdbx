@@ -16,7 +16,7 @@ func CommandList() *cobra.Command {
 		Short:   "List available boxnames",
 		Args:    cobra.NoArgs,
 		RunE: func(_ *cobra.Command, args []string) error {
-			box, err := New(binaryname, "noname")
+			box, err := New("")
 			if err != nil {
 				return err
 			}
@@ -39,7 +39,7 @@ func CommandList() *cobra.Command {
 				}
 
 				boxname = strings.TrimSuffix(boxname, filepath.Ext(boxname))
-				fmt.Println(boxname, "-", cfg.Description)
+				fmt.Printf("%s (%s) - %s\n", boxname, cfg.Runtime, cfg.Description)
 			}
 
 			return nil

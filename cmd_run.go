@@ -35,7 +35,7 @@ func CommandRun() *cobra.Command {
 				return errors.New("invalid boxname")
 			}
 
-			box, err := New(binaryname, boxname)
+			box, err := New(boxname)
 			if err != nil {
 				return err
 			}
@@ -44,6 +44,8 @@ func CommandRun() *cobra.Command {
 			if err != nil {
 				return fmt.Errorf("load config: %w", err)
 			}
+
+			box.SentRuntime(config.Runtime)
 
 			if config.DataDir == "" {
 				config.DataDir = filepath.Join(box.HostDataDir(), boxname)
@@ -64,8 +66,10 @@ func CommandRun() *cobra.Command {
 			var script bytes.Buffer
 			script.WriteString(SetupEnv(box.HostUser()))
 			script.WriteString("\n")
-			script.WriteString(ReChown())
-			script.WriteString("\n")
+			if config.Runtime == RuntimePodman {
+				script.WriteString(ReChown())
+				script.WriteString("\n")
+			}
 			script.WriteString("printf \"sdbx: Running user content...\\n\"\n")
 			script.WriteString(config.Run.Command)
 			if n >= 0 {
@@ -84,7 +88,6 @@ func CommandRun() *cobra.Command {
 				SourceImage: box.ImageName(config.LocalImage),
 				ExtraArgs: []string{
 					"--user", fmt.Sprintf("%s:%s", usr.Uid, usr.Gid),
-					"--userns", "keep-id",
 					"--annotation", "run.oci.keep_original_groups=1",
 					"--workdir", currentdir,
 					"--rm",
@@ -117,6 +120,7 @@ func CommandRun() *cobra.Command {
 				)
 			}
 
+			cfg = ApplyRuntimeAdapter(config.Runtime, cfg)
 			runcmd := box.CraftRun(cfg)
 			PrintCommand(runcmd...)
 			if config.Run.AskBeforeRunning && !AskConfirmation("Do you want to execute?") {

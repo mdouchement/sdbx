@@ -21,7 +21,7 @@ func CommandCreate() *cobra.Command {
 				return errors.New("invalid boxname")
 			}
 
-			box, err := New(binaryname, boxname)
+			box, err := New(boxname)
 			if err != nil {
 				return err
 			}
@@ -30,6 +30,8 @@ func CommandCreate() *cobra.Command {
 			if err != nil {
 				return fmt.Errorf("load config: %w", err)
 			}
+
+			box.SentRuntime(config.Runtime)
 
 			if config.DataDir == "" {
 				config.DataDir = filepath.Join(box.HostDataDir(), boxname)
@@ -76,7 +78,6 @@ func CommandCreate() *cobra.Command {
 				DestinationImage: box.ImageName(config.LocalImage),
 				ExtraArgs: []string{
 					"--user", "root:root",
-					"--userns", "keep-id",
 					"--annotation", "run.oci.keep_original_groups=1",
 				},
 				Command: "/bin/sh /usr/bin/setup.sh",
@@ -86,6 +87,7 @@ func CommandCreate() *cobra.Command {
 				},
 				Environment: config.Create.Environment,
 			}
+			cfg = ApplyRuntimeAdapter(config.Runtime, cfg)
 
 			{
 				// Remove previous box container if aborted during create/update process.
