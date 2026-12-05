@@ -24,16 +24,15 @@ tasks:
       - mkdir -p dist
       # Supported dist:    go tool dist list
       - |
-        archs=(amd64 arm64)
-        oses=(linux)
+        pairs=(linux/amd64 linux/arm64 darwin/arm64 darwin/amd64)
 
-        for os in ${oses[@]}
+        for pair in "${pairs[@]}"
         do
-          for arch in ${archs[@]}
-          do
-            env GOOS=${os} GOARCH=${arch} go build -ldflags "{{.LDFLAGS | splitList "\n" | join " "}}" -o ./dist/sdbx-${os}-${arch} .
-            ( cd ./dist && checksum --algs="sha256" --append-to checksum.txt sdbx-${os}-${arch} )
-          done
+          os="${pair%/*}"
+          arch="${pair#*/}"
+
+          env GOOS=${os} GOARCH=${arch} go build -ldflags "{{.LDFLAGS | splitList "\n" | join " "}}" -o ./dist/sdbx-${os}-${arch} .
+          ( cd ./dist && checksum --algs="sha256" --append-to checksum.txt sdbx-${os}-${arch} )
         done
     vars:
       LDFLAGS: |
