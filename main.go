@@ -7,8 +7,6 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const binaryname = "podman"
-
 func main() {
 	c := &cobra.Command{
 		Use:     "sdbx",

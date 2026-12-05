@@ -21,7 +21,7 @@ func CommandUpdate() *cobra.Command {
 				return errors.New("invalid boxname")
 			}
 
-			box, err := New(binaryname, boxname)
+			box, err := New(boxname)
 			if err != nil {
 				return err
 			}
@@ -30,6 +30,8 @@ func CommandUpdate() *cobra.Command {
 			if err != nil {
 				return fmt.Errorf("load config: %w", err)
 			}
+
+			box.SentRuntime(config.Runtime)
 
 			if config.DataDir == "" {
 				config.DataDir = filepath.Join(box.HostDataDir(), boxname)
@@ -60,7 +62,6 @@ func CommandUpdate() *cobra.Command {
 				DestinationImage: box.ImageName(config.LocalImage),
 				ExtraArgs: []string{
 					"--user", fmt.Sprintf("%s:%s", usr.Uid, usr.Gid),
-					"--userns", "keep-id",
 					"--annotation", "run.oci.keep_original_groups=1",
 				},
 				Command: "/bin/bash /usr/bin/update.sh",
@@ -70,6 +71,8 @@ func CommandUpdate() *cobra.Command {
 				},
 				Environment: config.Update.Environment,
 			}
+
+			cfg = ApplyRuntimeAdapter(config.Runtime, cfg)
 
 			{
 				runcmd := box.CraftRun(cfg)

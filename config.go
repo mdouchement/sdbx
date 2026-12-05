@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/mdouchement/upathex"
@@ -29,12 +30,16 @@ type (
 		Command          string   `yaml:"command"`
 		Volumes          []string `yaml:"volumes"`
 		Environment      []string `yaml:"environment"`
+		Host             struct {
+			PreHook string `yaml:"pre_hook"`
+		} `yaml:"host"`
 	}
 
 	Config struct {
 		Description string       `yaml:"description"`
 		DataDir     string       `yaml:"data_dir"`
 		LocalImage  string       `yaml:"local_image"`
+		Runtime     string       `yaml:"runtime"`
 		Create      CreateConfig `yaml:"create"`
 		Update      UpdateConfig `yaml:"update"`
 		Run         RunConfig    `yaml:"run"`
@@ -56,6 +61,18 @@ func Load(filename string) (Config, error) {
 
 	if c.LocalImage == "" {
 		c.LocalImage = strings.TrimSuffix(filepath.Base(filename), filepath.Ext(filename))
+	}
+
+	if c.Runtime == "" {
+		c.Runtime = RuntimePodman
+	}
+	if !slices.Contains([]string{RuntimeDocker, RuntimePodman}, c.Runtime) {
+		return c, fmt.Errorf("unsupported runtime: %s", c.Runtime)
+	}
+
+	c.Run.Host.PreHook, err = upathex.ExpandTilde(c.Run.Host.PreHook)
+	if err != nil {
+		return c, fmt.Errorf("host: pre_hook: %s: %w", c.Run.Host.PreHook, err)
 	}
 
 	// Expand volumes pathes to their full path.

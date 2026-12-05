@@ -33,7 +33,7 @@ type BoxConfig struct {
 	Environment      []string
 }
 
-func New(binary, boxname string) (*Box, error) {
+func New(boxname string) (*Box, error) {
 	hostname, err := os.Hostname()
 	if err != nil {
 		return nil, fmt.Errorf("hostname: %w", err)
@@ -86,7 +86,6 @@ func New(binary, boxname string) (*Box, error) {
 	//
 
 	box := &Box{
-		binary:    binary,
 		hostname:  hostname,
 		boxname:   boxname,
 		user:      u,
@@ -96,6 +95,10 @@ func New(binary, boxname string) (*Box, error) {
 	}
 
 	return box, nil
+}
+
+func (b *Box) SentRuntime(r string) {
+	b.binary = r
 }
 
 func (b *Box) HostUser() *user.User {
